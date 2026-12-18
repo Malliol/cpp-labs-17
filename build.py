@@ -17,12 +17,19 @@ def adapt(s,id):
   s=re.sub(r'throw \w+\(("[^"]+")\);',r'{cout << \1 << endl; return_error();}',s)
   s='#include <cstdlib>\n[[noreturn]] void return_error(){std::exit(1); }\n'+s.replace('try {','{').split('catch(const exception')[0]+' } }'
  return s
+debug='--debug' in sys.argv
+if debug:
+ from trace_cpp import instrument
+ sys.argv.remove('--debug')
+ Path('debug').mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
  for f in sorted(Path('src').glob('*.cpp')):
   if len(sys.argv)>1 and f.stem not in sys.argv[1:]:continue
   t=Path(tmp)/f.name
-  t.write_text(adapt(f.read_text(encoding='utf-8-sig'),f.stem),encoding='utf8')
-  r=subprocess.run([sys.executable,'-m','ziglang','c++','-target','wasm32-wasi','-O2','-s','-fno-exceptions','-std=c++17',str(t),'-o','wasm/'+f.stem+'.wasm'],capture_output=True)
+  src=f.read_text(encoding='utf-8-sig')
+  if debug:src=instrument(src,f.stem)
+  t.write_text(adapt(src,f.stem),encoding='utf8')
+  r=subprocess.run([sys.executable,'-m','ziglang','c++','-target','wasm32-wasi','-O2','-s','-fno-exceptions','-std=c++17',str(t),'-o',('debug/' if debug else 'wasm/')+f.stem+'.wasm'],capture_output=True)
   print(f.stem,r.returncode,r.stderr.decode(errors='replace')[-600:],flush=True)
   if r.returncode:sys.exit(1)
 

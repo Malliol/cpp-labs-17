@@ -2,7 +2,7 @@
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Практикум C++ · Вариант 17</title>
 <link rel="stylesheet" href="style.css">
-<header><div class="wrap"><b><i>&lt;/&gt;</i> Практикум C++</b><span>Вариант 17</span><a href="https://github.com/Malliol/cpp-labs-17">GitHub ↗</a></div></header>
+<link rel="stylesheet" href="debug.css"><header><div class="wrap"><b><i>&lt;/&gt;</i> Практикум C++</b><span>Вариант 17</span><a href="https://github.com/Malliol/cpp-labs-17">GitHub ↗</a></div></header>
 <main class="wrap">
 <aside><small>Лабораторные работы</small><nav></nav></aside>
 <article>
@@ -13,11 +13,17 @@
 <div class="grid">
 <section><div class="bar"><label for="input">Ввод</label><select aria-label="Примеры" id="examples"></select></div>
 <textarea id="input" maxlength="16000" spellcheck="false"></textarea>
-<footer><button id="run">▶　Запустить</button><button id="reset">↺ Сбросить</button></footer></section>
+<footer><button id="run">▶　Запустить</button><button id="debug">Отладка</button><button id="reset">↺ Сбросить</button></footer></section>
 <section class="dark"><div class="bar">Вывод <span id="status"></span></div><pre id="result" aria-live="polite"></pre>
 <footer><button id="copy">Копировать</button></footer></section>
 </div>
+<section hidden id="debugger">
+<div class="controls"><span id="step"></span><button id="prev">← Назад</button><button id="next">Шаг →</button><button id="continue">Продолжить</button><button id="closeDebug">Закрыть</button></div>
+<p>Запись выполнения после ключевых строк. Нажмите на зелёный номер строки, чтобы поставить точку останова. «Продолжить» перейдёт к ней или к концу записи. <span id="limit"></span></p>
+<input type="range" min="0" id="scale" aria-label="Шаг отладки">
+<div class="inspect"><div id="lines"></div><div><small>Переменные</small><pre id="vars"></pre><small>Вывод к этому шагу</small><pre id="partial"></pre></div></div>
+</section>
 <details><summary>Исходный код C++</summary><a id="download" download>Скачать .cpp ↓</a><pre id="code"></pre></details>
 <p class="note">C++17 · WebAssembly　 /　 Расчёты выполняются на устройстве. Ввод остаётся в браузере.</p>
 </article></main>
-<script src="tasks.js"></script><script src="app.js"></script></html>
+<script src="tasks.js"></script><script src="app.js?v=2"></script></html>

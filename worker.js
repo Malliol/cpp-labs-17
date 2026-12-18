@@ -1,4 +1,4 @@
-onmessage=async({data:{id,input}})=>{
+onmessage=async({data:{id,input,debug}})=>{
  try{
  const bytes=new TextEncoder().encode(input+'\n'), out=new Uint8Array(160000);
  let pos=0,n=0,mem,code=0;
@@ -24,11 +24,16 @@ onmessage=async({data:{id,input}})=>{
    environ_sizes_get:(a,b)=>{view().setUint32(a,0,true);view().setUint32(b,0,true);return 0},
    environ_get:()=>0,proc_exit:c=>{code=c;throw 'exit'}
  };
- const res=await fetch('wasm/'+id+'.wasm');
+ const res=await fetch((debug?'debug/':'wasm/')+id+'.wasm');
  if(!res.ok)throw Error('Модуль недоступен. Обновите страницу.');
- const {instance}=await WebAssembly.instantiate(await res.arrayBuffer(),{wasi_snapshot_preview1:wasi});
+ const trace=[],decoder=new TextDecoder();
+ function step(line,ptr,size){
+   const vars=decoder.decode(new Uint8Array(mem.buffer,ptr,Math.min(size,2048)))+(size>2048?'…':'');
+   trace.push({line,vars,end:decoder.decode(out.subarray(0,n)).length});
+ }
+ const {instance}=await WebAssembly.instantiate(await res.arrayBuffer(),{wasi_snapshot_preview1:wasi,debug:{step}});
  mem=instance.exports.memory;
  try{instance.exports._start()}catch(e){if(e!=='exit')throw e}
- postMessage({code,text:new TextDecoder().decode(out.subarray(0,n))});
+ postMessage({code,trace,text:new TextDecoder().decode(out.subarray(0,n))});
  }catch(e){postMessage({code:1,text:e.message})}
 }
